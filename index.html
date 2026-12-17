@@ -98,6 +98,14 @@
     }
     #generador .result h2, #generador .status { grid-column: 1 / -1; }
     #generador textarea { min-height: 4.25rem; resize: vertical; overflow-wrap: anywhere; }
+    #generador .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    #generador .open-url {
+      display: inline-flex; align-items: center; min-height: 2.75rem; padding: .55rem 1rem;
+      border: 1px solid currentColor; border-radius: 8px; color: white; font-weight: 700;
+      text-decoration: none; white-space: nowrap;
+    }
+    #generador .open-url[href]:hover { color: var(--ink); background: white; border-color: white; }
+    #generador .open-url[aria-disabled="true"] { color: #d5d5d5; cursor: default; }
     #generador .copy {
       min-height: 2.75rem; padding: .55rem 1rem; border: 1px solid transparent; border-radius: 8px;
       color: var(--ink); background: var(--yellow); font-weight: 700;
@@ -163,7 +171,10 @@
     <section class="result">
       <h2>URL generada</h2>
       <textarea readonly spellcheck="false"></textarea>
-      <button type="button" class="copy">Copiar URL</button>
+      <div class="result-actions">
+        <button type="button" class="copy">Copiar URL</button>
+        <a class="open-url" target="_blank" rel="noopener noreferrer" aria-label="Abrir URL en una pestaña nueva">Abrir URL</a>
+      </div>
       <p class="status" role="status" aria-atomic="true"></p>
     </section>
   </template>
@@ -481,6 +492,7 @@
       output.setAttribute('aria-label', 'URL generada');
       const status = result.querySelector('.status');
       const copy = result.querySelector('.copy');
+      const openUrl = result.querySelector('.open-url');
       panel.append(form, result);
 
       function refresh() {
@@ -505,6 +517,13 @@
         const values = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
         output.value = invalid ? '' : config.build(values);
         copy.disabled = invalid;
+        if (invalid) {
+          openUrl.removeAttribute('href');
+          openUrl.setAttribute('aria-disabled', 'true');
+        } else {
+          openUrl.setAttribute('href', output.value);
+          openUrl.removeAttribute('aria-disabled');
+        }
         status.textContent = invalid ? 'Revisa los campos indicados para generar la URL.' : '';
       }
 
