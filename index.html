@@ -65,6 +65,26 @@
       font: inherit; box-shadow: none;
     }
     #generador .hint { margin-top: .35rem; color: var(--muted); font-size: .875rem; }
+    #generador .generator-form input:not([type="checkbox"]), #generador .generator-form select {
+      height: max(44px, 2.4em); min-height: 0; line-height: 1.25;
+    }
+    #generador .product-picker summary {
+      display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+      min-height: max(44px, 2.4em); padding: .55rem .75rem; border: 1px solid var(--field-border);
+      border-radius: 3px; cursor: pointer; list-style: none;
+    }
+    #generador .product-picker summary::after { content: "▾"; }
+    #generador .product-picker[open] summary::after { content: "▴"; }
+    #generador .product-picker summary::-webkit-details-marker { display: none; }
+    #generador .product-options {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      gap: .25rem .75rem; padding: .5rem .75rem; border: 1px solid var(--border);
+    }
+    #generador .product-options label { display: flex; align-items: center; gap: .5rem; min-height: 2rem; margin: 0; cursor: pointer; }
+    #generador .product-options input {
+      appearance: auto; position: static; opacity: 1; visibility: visible;
+      width: 16px; height: 16px; min-height: 0; flex: 0 0 16px; margin: 0; accent-color: var(--action-green);
+    }
     #generador select:disabled { background: #f0f0f0; color: var(--muted); opacity: 1; cursor: not-allowed; }
     #generador .digits { display: grid; grid-template-columns: repeat(5, minmax(0, 3rem)); gap: .5rem; }
     #generador .digits input { text-align: center; padding-inline: 0; }
@@ -95,8 +115,7 @@
       #generador .hint, #generador .digit-label, #generador .status, #generador .error {
         font-size: calc(.875rem + 4px);
       }
-      #generador #cupones .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      #generador #cupones .digits-field { grid-column: span 2; }
+      #generador #cupones .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 58rem) {
       #generador .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -166,13 +185,28 @@
       'Triplex': ['triplex-compradirectasimple', [['numsorteos', 'sorteos'], ['numapuestas', 'apuestas']]],
       'Dupla': ['dupla-compradirectasimple', [['numsorteos', 'sorteos'], ['numapuestas', 'apuestas']]]
     };
+    const packCouponOptions = [
+      ['cupon-diario', 'Cupón Diario'],
+      ['cuponazo', 'Cuponazo'],
+      ['sueldazo-fin-de-semana', 'Sueldazo Fin de Semana'],
+      ['sorteo-cupon-extra-navidad-once', 'Cupón Extra de Navidad'],
+      ['sorteo-once-extra-verano', 'Cupón Extra de Verano']
+    ];
+    const packActiveOptions = [
+      ['eurojackpot', 'Eurojackpot'],
+      ['club-eurojackpot-150', 'Peña Eurojackpot 150'],
+      ['superonce', 'Super 11'],
+      ['mi-dia-once', 'Mi día'],
+      ['triplex', 'Triplex'],
+      ['dupla', 'Dupla']
+    ];
     const packKeys = [
       'pasivos', 'pasSorteos', 'pasCupones', 'pasFechaInicial', 'pasNumUnico',
       'pasNumBuscar', 'activos', 'actApuestas', 'actSorteos'
     ];
     const yesNo = [['true', 'Sí'], ['false', 'No']];
     const optional = [['', 'No añadir'], ...yesNo];
-    const listHint = 'Separa los valores con comas, en el mismo orden que los productos.';
+    const listHint = 'Separa los valores con comas y respeta el orden de selección de los productos.';
 
     function flags(values, keys) {
       return keys.filter(key => values[key]).map(key => [key, values[key]]);
@@ -216,6 +250,7 @@
     const product = (value, names) => selection('producto', 'Producto', value, names.map(name => [name, name]));
     const count = (name, label, value) => ({ name, label, value, pattern: '[0-9]+', inputMode: 'numeric', required: true });
     const packField = (name, label, value, hint = '') => ({ name, label, value, hint, pack: true });
+    const packPicker = (name, label, options, selected) => ({ name, label, options, selected });
 
     const configs = {
       cupones: {
@@ -251,7 +286,7 @@
         sections: [
           ['Destino', [destination(packRoot)]],
           ['Productos de cupón', [
-            { ...packField('pasivos', 'Identificadores de productos de cupón', 'cuponazo,sorteo-once-extra-verano', 'Separa los identificadores con comas.'), wide: true },
+            packPicker('pasivos', 'Seleccionar productos de cupón', packCouponOptions, ['cuponazo', 'sorteo-once-extra-verano']),
             packField('pasSorteos', 'Sorteos por producto de cupón', '1,1', listHint),
             packField('pasCupones', 'Cupones por producto de cupón', '1,1', listHint),
             packField('pasFechaInicial', 'Fecha inicial del sorteo', '', 'Por ejemplo, 20261217.'),
@@ -259,7 +294,7 @@
             packField('pasNumBuscar', 'Patrón de búsqueda', '5')
           ]],
           ['Productos activos', [
-            { ...packField('activos', 'Identificadores de productos activos', 'eurojackpot', 'Separa los identificadores con comas.'), wide: true },
+            packPicker('activos', 'Seleccionar productos activos', packActiveOptions, ['eurojackpot']),
             packField('actApuestas', 'Apuestas por producto activo', '1', listHint),
             packField('actSorteos', 'Sorteos por producto activo', '1', listHint),
             selection('actFavorita', 'Favorita', 'false', optional),
@@ -299,8 +334,45 @@
       return group;
     }
 
+    function renderProductPicker(prefix, field) {
+      const id = prefix + '-' + field.name;
+      const wrapper = element('div', { class: 'field wide' });
+      const picker = element('details', { class: 'product-picker' });
+      const summary = element('summary', { 'aria-describedby': id + '-selection' }, field.label);
+      const options = element('div', { class: 'product-options' });
+      const order = element('p', { class: 'hint', id: id + '-selection', 'aria-live': 'polite' });
+      const value = element('input', { type: 'hidden', name: field.name });
+      const labels = new Map(field.options);
+      let selected = [...field.selected];
+
+      function updateSelection() {
+        value.value = selected.join(',');
+        order.textContent = selected.length
+          ? 'Orden en la URL: ' + selected.map(key => labels.get(key)).join(', ')
+          : 'Ningún producto seleccionado.';
+      }
+
+      for (const [key, label] of field.options) {
+        const option = element('label');
+        const checkbox = element('input', { type: 'checkbox', value: key });
+        checkbox.checked = selected.includes(key);
+        checkbox.addEventListener('input', () => {
+          selected = checkbox.checked ? [...selected, key] : selected.filter(item => item !== key);
+          updateSelection();
+        });
+        option.append(checkbox, element('span', {}, label));
+        options.append(option);
+      }
+
+      picker.append(summary, options);
+      wrapper.append(picker, order, value);
+      updateSelection();
+      return wrapper;
+    }
+
     function renderField(prefix, field) {
       if (field.digits) return renderDigits(prefix);
+      if (field.selected) return renderProductPicker(prefix, field);
 
       const id = prefix + '-' + field.name;
       const wrapper = element('div', { class: field.wide ? 'field wide' : 'field' });
