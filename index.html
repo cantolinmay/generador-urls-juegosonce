@@ -41,14 +41,14 @@
       margin-block: 1.5rem; border-bottom: 1px solid var(--border);
     }
     #generador button { font: inherit; cursor: pointer; }
-    #generador .tab {
+    #generador .generator-tab {
       min-width: 0; min-height: 3.25rem; margin-bottom: -1px; padding: .6rem 1.25rem;
       border: 0; border-bottom: 4px solid transparent; border-radius: 0;
       background: white; color: var(--ink); font-weight: 500;
     }
-    #generador .tab:hover { color: var(--action-green); background: #f0f7f2; }
-    #generador .tab[aria-selected="true"] { border-bottom-color: var(--brand-green); color: var(--action-green); font-weight: 700; }
-    #generador .tab:focus-visible { outline-offset: -5px; }
+    #generador .generator-tab:hover { color: var(--action-green); background: #f0f7f2; }
+    #generador .generator-tab[aria-selected="true"] { border-bottom-color: var(--brand-green); color: var(--action-green); font-weight: 700; }
+    #generador .generator-tab:focus-visible { outline-offset: -5px; }
     #generador .panel { display: grid; gap: 1.5rem; }
     #generador .generator-form { min-width: 0; margin: 0; }
     #generador fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -96,13 +96,13 @@
       #generador .wrap { width: calc(100% - 2rem); }
       #generador .brandbar .wrap { min-height: 3.75rem; }
       #generador .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      #generador .tab { font-size: .875rem; padding-inline: .2rem; }
+      #generador .generator-tab { font-size: .875rem; padding-inline: .2rem; }
       #generador .fields, #generador .result { grid-template-columns: minmax(0, 1fr); }
       #generador .result { padding: .9rem; }
       #generador .copy { justify-self: start; }
     }
     @media (forced-colors: active) {
-      #generador .tab[aria-selected="true"] { border-bottom-color: ButtonText; text-decoration: underline; }
+      #generador .generator-tab[aria-selected="true"] { border-bottom-color: ButtonText; text-decoration: underline; }
       #generador .result, #generador .copy { border: 1px solid ButtonText; }
     }
   </style>
@@ -119,9 +119,9 @@
   <main class="wrap workspace" id="contenido" tabindex="-1">
     <h1>Generador de URLs de JuegosONCE</h1>
     <div class="tabs" role="tablist" aria-label="Tipo de generador">
-      <button class="tab" type="button" role="tab" id="tab-cupones" aria-controls="cupones" aria-selected="true">Generador de cupones</button>
-      <button class="tab" type="button" role="tab" id="tab-activos" aria-controls="activos" aria-selected="false" tabindex="-1">Generador de Activos</button>
-      <button class="tab" type="button" role="tab" id="tab-packs" aria-controls="packs" aria-selected="false" tabindex="-1">Generador de Packs</button>
+      <button class="generator-tab" type="button" role="tab" id="tab-cupones" aria-controls="cupones" aria-selected="true">Generador de cupones</button>
+      <button class="generator-tab" type="button" role="tab" id="tab-activos" aria-controls="activos" aria-selected="false" tabindex="-1">Generador de Activos</button>
+      <button class="generator-tab" type="button" role="tab" id="tab-packs" aria-controls="packs" aria-selected="false" tabindex="-1">Generador de Packs</button>
     </div>
     <section class="panel" role="tabpanel" id="cupones" aria-labelledby="tab-cupones"></section>
     <section class="panel" role="tabpanel" id="activos" aria-labelledby="tab-activos" hidden></section>
