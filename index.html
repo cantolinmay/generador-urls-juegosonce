@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Generador de URLs de JuegosONCE</title>
+  <link rel="stylesheet" href="https://www1.juegosonce.es/css/styles-min.9bb4932ee1e19624.css">
+  <style>
+    body#generador {
+      --brand-green: #008137;
+      --action-green: #00672c;
+      --ink: #24252e;
+      --muted: #4d5355;
+      --border: #d3d5d4;
+      --field-border: #666;
+      --yellow: #ffda44;
+      --focus: #1d5ca2;
+      margin: 0;
+      color: var(--ink);
+      background: #fff;
+      font: 1rem/1.5 Roboto, Arial, Helvetica, sans-serif;
+    }
+    #generador *, #generador *::before, #generador *::after { box-sizing: border-box; }
+    #generador [hidden] { display: none !important; }
+    #generador :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    #generador .wrap { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
+    #generador .brandbar { background: var(--brand-green); }
+    #generador .brandbar .wrap { display: flex; align-items: center; min-height: 5rem; }
+    #generador .brand { display: inline-flex; align-items: center; min-height: 2.75rem; color: white; }
+    #generador .brand img { display: block; width: clamp(10.5rem, 26vw, 16rem); height: auto; color: white; font: 700 1.5rem Roboto, Arial, sans-serif; }
+    #generador .brand:focus-visible, #generador .result :focus-visible { outline-color: white; }
+    #generador .skip { position: absolute; z-index: 4; left: 1rem; top: 1rem; padding: .6rem 1rem; color: var(--action-green); background: white; }
+    #generador .skip:not(:focus) { clip-path: inset(50%); }
+    #generador .workspace { padding-block: clamp(1.5rem, 3.5vw, 2.75rem) 2.5rem; }
+    #generador h1, #generador h2, #generador p { margin: 0; color: inherit; }
+    #generador h1 { font-size: clamp(1.85rem, 4vw, 3rem); font-weight: 400; line-height: 1.12; }
+    #generador h2 { font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
+    #generador .tabs {
+      display: flex; align-items: stretch; gap: .25rem;
+      margin-block: 1.5rem; border-bottom: 1px solid var(--border);
+    }
+    #generador button { font: inherit; cursor: pointer; }
+    #generador .tab {
+      min-width: 0; min-height: 3.25rem; margin-bottom: -1px; padding: .6rem 1.25rem;
+      border: 0; border-bottom: 4px solid transparent; border-radius: 0;
+      background: white; color: var(--ink); font-weight: 500;
+    }
+    #generador .tab:hover { color: var(--action-green); background: #f0f7f2; }
+    #generador .tab[aria-selected="true"] { border-bottom-color: var(--brand-green); color: var(--action-green); font-weight: 700; }
+    #generador .tab:focus-visible { outline-offset: -5px; }
+    #generador .panel { display: grid; gap: 1.5rem; }
+    #generador .generator-form { min-width: 0; margin: 0; }
+    #generador fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    #generador fieldset + fieldset { margin-top: 1.35rem; padding-top: .3rem; border-top: 1px solid var(--border); }
+    #generador legend { max-width: 100%; padding: 0 .75rem 0 0; font-size: 1.25rem; font-weight: 500; color: var(--ink); }
+    #generador .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem 1.25rem; margin-top: .55rem; }
+    #generador .field { min-width: 0; }
+    #generador .wide { grid-column: 1 / -1; }
+    #generador .digits-field { grid-column: 1 / -1; }
+    #generador label { display: block; margin-bottom: .3rem; color: var(--ink); font-size: .9375rem; font-weight: 500; }
+    #generador input, #generador select, #generador textarea {
+      display: block; width: 100%; min-width: 0; min-height: 3rem; margin: 0; padding: .55rem .75rem;
+      border: 1px solid var(--field-border); border-radius: 3px; background: white; color: var(--ink);
+      font: inherit; box-shadow: none;
+    }
+    #generador .hint { margin-top: .35rem; color: var(--muted); font-size: .875rem; }
+    #generador .digits { display: grid; grid-template-columns: repeat(5, minmax(0, 3rem)); gap: .5rem; }
+    #generador .digits input { text-align: center; padding-inline: 0; }
+    #generador .digit-heading { font-weight: 500; margin-bottom: .35rem; }
+    #generador .digit-label { font-weight: 400; font-size: .875rem; text-align: center; }
+    #generador .result {
+      min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem 1rem;
+      align-items: center; padding: 1rem 1.25rem; border-radius: 8px; background: var(--ink); color: white;
+    }
+    #generador .result h2, #generador .status { grid-column: 1 / -1; }
+    #generador textarea { min-height: 4.25rem; resize: vertical; overflow-wrap: anywhere; }
+    #generador .copy {
+      min-height: 2.75rem; padding: .55rem 1rem; border: 1px solid transparent; border-radius: 8px;
+      color: var(--ink); background: var(--yellow); font-weight: 700;
+    }
+    #generador .copy:hover { background: #ffe478; }
+    #generador .copy:disabled { color: #333; background: #d5d5d5; cursor: default; }
+    #generador .status { font-size: .875rem; color: white; }
+    #generador .status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+    #generador .error { margin-top: .35rem; color: #a32120; font-size: .875rem; }
+    #generador [aria-invalid="true"] { border: 2px solid #a32120; }
+    @media (min-width: 58.01rem) {
+      #generador #cupones .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #generador #cupones .digits-field { grid-column: span 2; }
+    }
+    @media (max-width: 58rem) {
+      #generador .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 37rem) {
+      #generador .wrap { width: calc(100% - 2rem); }
+      #generador .brandbar .wrap { min-height: 3.75rem; }
+      #generador .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #generador .tab { font-size: .875rem; padding-inline: .2rem; }
+      #generador .fields, #generador .result { grid-template-columns: minmax(0, 1fr); }
+      #generador .result { padding: .9rem; }
+      #generador .copy { justify-self: start; }
+    }
+    @media (forced-colors: active) {
+      #generador .tab[aria-selected="true"] { border-bottom-color: ButtonText; text-decoration: underline; }
+      #generador .result, #generador .copy { border: 1px solid ButtonText; }
+    }
+  </style>
+</head>
+<body id="generador">
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="brandbar">
+    <div class="wrap">
+      <a class="brand" href="https://www.juegosonce.es/">
+        <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAxOS4yLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iQ2FwYV8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4PSIwcHgiIHk9IjBweCINCgkgdmlld0JveD0iMCAwIDI2MCA1MCIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgMjYwIDUwOyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZmlsbDojRkZGRkZGO30NCgkuc3Qxe2ZpbGwtcnVsZTpldmVub2RkO2NsaXAtcnVsZTpldmVub2RkO2ZpbGw6I0ZGRDUwMDt9DQoJLnN0MntmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtmaWxsOiMwMDk2NDA7fQ0KCS5zdDN7ZmlsbDojMDA5NjQwO30NCgkuc3Q0e2ZpbGw6IzAwOTUzQTt9DQoJLnN0NXtmaWxsOiNGRkQ1MDA7fQ0KPC9zdHlsZT4NCjxnPg0KCTxnPg0KCQk8cmVjdCB4PSIxMjUuNiIgeT0iNy43IiBjbGFzcz0ic3QwIiB3aWR0aD0iMTMxLjkiIGhlaWdodD0iMzQuMyIvPg0KCQk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTkxLjYsMjQuOSIvPg0KCTwvZz4NCgk8cmVjdCB4PSIxNTcuNSIgeT0iMTAuMSIgY2xhc3M9InN0MSIgd2lkdGg9Ijk3LjciIGhlaWdodD0iMjkuNCIvPg0KCTxnPg0KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNMTY5LjYsMjQuOWMwLTIuNywyLjEtNC45LDQuOC00LjljMi42LDAsNC43LDIuMiw0LjcsNC45YzAsMi43LTIuMSw0LjktNC43LDQuOQ0KCQkJQzE3MS44LDI5LjcsMTY5LjYsMjcuNiwxNjkuNiwyNC45eiBNMTY0LjgsMjQuOWMwLTUuNCw0LjMtOS44LDkuNi05LjhjNS4zLDAsOS42LDQuNCw5LjYsOS44YzAsNS40LTQuMyw5LjgtOS42LDkuOA0KCQkJQzE2OS4xLDM0LjcsMTY0LjgsMzAuMywxNjQuOCwyNC45eiIvPg0KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNMjAxLjYsMjUuNnYtOC4yYzAtMS4zLDEuMS0yLjQsMi40LTIuNGMxLjMsMCwyLjQsMS4xLDIuNCwyLjR2MTQuOGMwLDEuMy0xLjEsMi40LTIuNCwyLjQNCgkJCWMtMC43LDAtMS4zLTAuMy0xLjctMC43bC04LjUtOS45djguMmMwLDEuMy0xLjEsMi40LTIuNCwyLjRjLTEuMywwLTIuNC0xLjEtMi40LTIuNGwwLTE0LjhjMC0xLjMsMS4xLTIuNCwyLjQtMi40DQoJCQljMC44LDAsMS40LDAuMywxLjgsMC45TDIwMS42LDI1LjZ6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0yMjYuNywxNi45YzAuNiwwLjUsMS4xLDEuMywxLjEsMmMwLDEuNC0xLjEsMi41LTIuNSwyLjVjLTAuNiwwLTEuMS0wLjItMS41LTAuNWMtMC44LTAuNi0xLjctMC45LTIuNy0wLjkNCgkJCWMtMi42LDAtNC44LDIuMi00LjgsNC45YzAsMi43LDIuMSw0LjksNC44LDQuOWMxLDAsMi4xLTAuNSwyLjktMWMwLjQtMC4yLDAuOS0wLjQsMS40LTAuNGMxLjQsMCwyLjUsMS4xLDIuNSwyLjUNCgkJCWMwLDAuOS0wLjQsMS41LTEsMmMtMS42LDEuMi0zLjYsMS45LTUuNywxLjljLTUuMywwLTkuNi00LjQtOS42LTkuOGMwLTUuNCw0LjMtOS44LDkuNi05LjhDMjIzLjIsMTUsMjI1LjIsMTUuNywyMjYuNywxNi45eiIvPg0KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNMjQzLDI0LjhjMCwxLjMtMS4xLDIuNC0yLjUsMi40bC0zLDB2Mi42aDcuOWMxLjMsMCwyLjQsMS4xLDIuNCwyLjRjMCwxLjMtMS4xLDIuNC0yLjUsMi40aC0xMC4yDQoJCQljLTEuMywwLTIuNC0xLjEtMi40LTIuNGwwLTcuNGwwLTcuNGMwLTEuMywxLjEtMi41LDIuNC0yLjVoMTAuMmMxLjMsMCwyLjUsMS4xLDIuNSwyLjRjMCwxLjMtMS4xLDIuNC0yLjQsMi40aC03Ljl2Mi41bDMsMA0KCQkJQzI0MS45LDIyLjQsMjQzLDIzLjUsMjQzLDI0Ljh6Ii8+DQoJPC9nPg0KCTxnPg0KCQk8cmVjdCB4PSIxMjgiIHk9IjEwLjEiIGNsYXNzPSJzdDMiIHdpZHRoPSIyOS40IiBoZWlnaHQ9IjI5LjQiLz4NCgkJPHBhdGggY2xhc3M9InN0NCIgZD0iTTE0Mi44LDI0LjkiLz4NCgk8L2c+DQoJPGc+DQoJCTxwYXRoIGNsYXNzPSJzdDUiIGQ9Ik0xNDMuOCwyOGMtMC41LDAuMy0xLjIsMC4xLTEuNS0wLjRsLTMuNS02LjJjLTAuMy0wLjUtMC4xLTEuMywwLjQtMS42YzAuNS0wLjMsMS4yLTAuMSwxLjUsMC40bDMuNSw2LjINCgkJCUMxNDQuNiwyNi45LDE0NC40LDI3LjYsMTQzLjgsMjh6Ii8+DQoJCTxjaXJjbGUgY2xhc3M9InN0NSIgY3g9IjE0MCIgY3k9IjE2LjkiIHI9IjIiLz4NCgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTTE0NC40LDM0LjdjLTAuNSwwLjMtMS4yLDAuMS0xLjUtMC40bC0yLjYtNC41YzAtMC4xLTAuMi0wLjItMC4zLTAuMmMtMC4xLDAtMC4yLDAuMS0wLjMsMC4ybC0yLjYsNC41DQoJCQljLTAuMywwLjYtMSwwLjctMS41LDAuNGMtMC41LTAuMy0wLjctMS0wLjQtMS42bDQuMS03YzAuMS0wLjMsMC40LTAuNCwwLjctMC40aDBjMC4zLDAsMC42LDAuMiwwLjcsMC40bDQuMSw3DQoJCQlDMTQ1LjEsMzMuNiwxNDUsMzQuMywxNDQuNCwzNC43eiIvPg0KCQk8cG9seWdvbiBjbGFzcz0ic3Q1IiBwb2ludHM9IjE0OS44LDM0LjggMTQ0LjcsMjYgMTQ1LjQsMjUuNyAxNTAuNCwzNC40IAkJIi8+DQoJPC9nPg0KPC9nPg0KPGc+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTIuOSwzNC4xQzIuNCwzMy43LDIsMzMsMiwzMi4yYzAtMS4zLDEtMi4zLDIuMy0yLjNjMC42LDAsMSwwLjIsMS40LDAuNWMxLDAuNywxLjgsMS4xLDIuOSwxLjENCgkJYzEuOSwwLDMtMS4xLDMtMy42VjE2LjFjMC0xLjMsMS4xLTIuNCwyLjQtMi40YzEuMywwLDIuNCwxLjEsMi40LDIuNHYxMi4xYzAsMi42LTAuNyw0LjUtMi4xLDUuOGMtMS4zLDEuMy0zLjMsMi01LjcsMg0KCQlDNi4yLDM2LDQuMywzNS4xLDIuOSwzNC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xOC44LDI2LjNWMTYuMWMwLTEuMywxLjEtMi40LDIuNC0yLjRjMS4zLDAsMi40LDEuMSwyLjQsMi40djEwLjFjMCwzLjYsMS44LDUuNCw0LjcsNS40DQoJCWMyLjksMCw0LjctMS44LDQuNy01LjJWMTYuMWMwLTEuMywxLjEtMi40LDIuNC0yLjRjMS4zLDAsMi40LDEuMSwyLjQsMi40djEwLjFjMCw2LjYtMy43LDkuOC05LjYsOS44QzIyLjMsMzYsMTguOCwzMi43LDE4LjgsMjYuMw0KCQl6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTQwLjUsMzMuM3YtMTdjMC0xLjMsMS4xLTIuNCwyLjQtMi40SDU1YzEuMiwwLDIuMSwxLDIuMSwyLjFjMCwxLjItMSwyLjEtMi4xLDIuMWgtOS43djQuNGg4LjMNCgkJYzEuMiwwLDIuMiwxLDIuMiwyLjFjMCwxLjItMSwyLjEtMi4yLDIuMWgtOC4zdjQuNmg5LjljMS4yLDAsMi4yLDEsMi4yLDIuMWMwLDEuMi0xLDIuMS0yLjIsMi4xSDQyLjkNCgkJQzQxLjUsMzUuNyw0MC41LDM0LjYsNDAuNSwzMy4zeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik01OC4yLDI0LjhMNTguMiwyNC44YzAtNi4zLDQuOC0xMS4zLDExLjQtMTEuM2MzLjMsMCw1LjUsMC43LDcuNCwyLjFjMC41LDAuMywxLDEsMSwxLjkNCgkJYzAsMS4zLTEuMSwyLjQtMi40LDIuNGMtMC43LDAtMS4xLTAuMi0xLjUtMC41Yy0xLjMtMC45LTIuNy0xLjUtNC44LTEuNWMtMy41LDAtNi4zLDMuMS02LjMsNi44djAuMWMwLDQsMi43LDYuOSw2LjYsNi45DQoJCWMxLjcsMCwzLjMtMC40LDQuNS0xLjN2LTMuMWgtMy4yYy0xLjIsMC0yLjEtMC45LTIuMS0yLjFjMC0xLjIsMC45LTIuMSwyLjEtMi4xaDUuNWMxLjMsMCwyLjQsMS4xLDIuNCwyLjR2NS4zDQoJCWMwLDEuNC0wLjUsMi40LTEuNywzLjFDNzUuNSwzNSw3Mi45LDM2LDY5LjcsMzZDNjIuOSwzNiw1OC4yLDMxLjMsNTguMiwyNC44eiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik04MC41LDI0LjhMODAuNSwyNC44YzAtNi4zLDQuOS0xMS4zLDExLjYtMTEuM2M2LjcsMCwxMS42LDUsMTEuNiwxMS4ydjAuMUMxMDMuNiwzMSw5OC43LDM2LDkyLDM2DQoJCUM4NS4zLDM2LDgwLjUsMzEsODAuNSwyNC44eiBNOTguNiwyNC44TDk4LjYsMjQuOGMwLTMuOC0yLjctNi45LTYuNi02LjljLTMuOSwwLTYuNSwzLjEtNi41LDYuOHYwLjFjMCwzLjcsMi43LDYuOSw2LjYsNi45DQoJCUM5NS45LDMxLjYsOTguNiwyOC42LDk4LjYsMjQuOHoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTA1LjEsMzMuNGMtMC41LTAuNC0wLjktMS4xLTAuOS0xLjhjMC0xLjIsMS0yLjIsMi4yLTIuMmMwLjYsMCwxLjEsMC4yLDEuNCwwLjRjMS43LDEuMiwzLjUsMiw1LjYsMg0KCQljMiwwLDMuMS0wLjgsMy4xLTIuMXYtMC4xYzAtMS4yLTAuNy0xLjgtNC40LTIuOGMtNC40LTEuMS03LjItMi4zLTcuMi02Ljd2LTAuMWMwLTQsMy4yLTYuNiw3LjYtNi42YzIuNiwwLDUsMC43LDYuOSwxLjkNCgkJYzAuNSwwLjMsMS4xLDEsMS4xLDEuOWMwLDEuMi0xLDIuMi0yLjIsMi4yYy0wLjUsMC0wLjgtMC4xLTEuMi0wLjNjLTEuNi0wLjktMy4xLTEuNS00LjYtMS41Yy0xLjgsMC0yLjgsMC44LTIuOCwxLjl2MC4xDQoJCWMwLDEuNCwwLjksMS45LDQuNywyLjljNC40LDEuMiw2LjksMi43LDYuOSw2LjV2MC4xYzAsNC4zLTMuMyw2LjgtOCw2LjhDMTEwLjUsMzYsMTA3LjYsMzUuMSwxMDUuMSwzMy40eiIvPg0KPC9nPg0KPC9zdmc+DQo=" alt="JuegosONCE, página principal">
+      </a>
+    </div>
+  </header>
+  <main class="wrap workspace" id="contenido" tabindex="-1">
+    <h1>Generador de URLs de JuegosONCE</h1>
+    <div class="tabs" role="tablist" aria-label="Tipo de generador">
+      <button class="tab" type="button" role="tab" id="tab-cupones" aria-controls="cupones" aria-selected="true">Generador de cupones</button>
+      <button class="tab" type="button" role="tab" id="tab-activos" aria-controls="activos" aria-selected="false" tabindex="-1">Generador de Activos</button>
+      <button class="tab" type="button" role="tab" id="tab-packs" aria-controls="packs" aria-selected="false" tabindex="-1">Generador de Packs</button>
+    </div>
+    <section class="panel" role="tabpanel" id="cupones" aria-labelledby="tab-cupones"></section>
+    <section class="panel" role="tabpanel" id="activos" aria-labelledby="tab-activos" hidden></section>
+    <section class="panel" role="tabpanel" id="packs" aria-labelledby="tab-packs" hidden></section>
+    <noscript><p>Activa JavaScript en el navegador para generar las URLs.</p></noscript>
+  </main>
+
+  <template id="result-template">
+    <section class="result">
+      <h2>URL generada</h2>
+      <textarea readonly spellcheck="false"></textarea>
+      <button type="button" class="copy">Copiar URL</button>
+      <p class="status" role="status" aria-atomic="true"></p>
+    </section>
+  </template>
+
+  <script>
+    'use strict';
+
+    const defaultRoot = 'https://www.juegosonce.es/';
+    const packRoot = 'https://www.juegosonce.es/pack-compradirecta?';
+    const couponRoutes = {
+      'Diario': 'cupon-diario',
+      'Cuponazo': 'cuponazo',
+      'Fin de semana': 'sueldazo-fin-de-semana',
+      'Extraordinario': 'sorteo-cupon-extra-navidad-once'
+    };
+    const activeProducts = {
+      'EuroJackpot': ['eurojackpot-compradirectasimple', [['numApuestas', 'apuestas'], ['numSorteos', 'sorteos']]],
+      'Peña Eurojackpot 150': ['club-eurojackpot-150-compradirectasimple', [['numapuestas', 'apuestas']]],
+      'Super 11': ['superonce-compradirecta', [['numAJugar', 'numeros'], ['numSorteos', 'sorteos'], ['importe', 'importe']]],
+      'Mi día': ['mi-dia-once-compradirectasimple', [['numsorteos', 'sorteos'], ['numapuestas', 'apuestas']]],
+      'Triplex': ['triplex-compradirectasimple', [['numsorteos', 'sorteos'], ['numapuestas', 'apuestas']]],
+      'Dupla': ['dupla-compradirectasimple', [['numsorteos', 'sorteos'], ['numapuestas', 'apuestas']]]
+    };
+    const packKeys = [
+      'pasivos', 'pasSorteos', 'pasCupones', 'pasFechaInicial', 'pasNumUnico',
+      'pasNumBuscar', 'pasPaga', 'activos', 'actApuestas', 'actSorteos'
+    ];
+    const yesNo = [['true', 'Sí'], ['false', 'No']];
+    const optional = [['', 'No añadir'], ...yesNo];
+    const listHint = 'Separa los valores con comas, en el mismo orden que los productos.';
+
+    function flags(values, keys) {
+      return keys.filter(key => values[key]).map(key => [key, values[key]]);
+    }
+
+    function query(pairs) {
+      // Preserve the workbook's literal commas, asterisks and empty parameters.
+      return pairs.map(([key, value]) => key + '=' + value).join('&');
+    }
+
+    function directRoot(value) {
+      return value.endsWith('/') ? value : value + '/';
+    }
+
+    function couponUrl(values) {
+      const suffix = values.carrito === 'true' ? '-compradirectadetalle' : '-compradirecta';
+      const digits = ['d1', 'd2', 'd3', 'd4', 'd5'].map(key => values[key] || '*').join('');
+      return directRoot(values.destino) + couponRoutes[values.producto] + suffix + '?' + query([
+        ['numeroBuscar', digits], ['fechaSorteo', values.fecha.replaceAll('-', '')],
+        ['numCupones', values.cantidad]
+      ]);
+    }
+
+    function activeUrl(values) {
+      const [path, pairs] = activeProducts[values.producto];
+      return directRoot(values.destino) + path + '?' + query([
+        ...pairs.map(([parameter, field]) => [parameter, values[field]]),
+        ...flags(values, ['favorita', 'suscripcion'])
+      ]);
+    }
+
+    function packUrl(values) {
+      return values.destino.replace(/\?$/, '') + '?' + query([
+        ...packKeys.map(key => [key, values[key]]),
+        ...flags(values, ['actFavorita', 'actSuscripcion'])
+      ]);
+    }
+
+    const destination = value => ({ name: 'destino', label: 'URL de destino', value, type: 'url', required: true, wide: true });
+    const selection = (name, label, value, options) => ({ name, label, value, options });
+    const product = (value, names) => selection('producto', 'Producto', value, names.map(name => [name, name]));
+    const count = (name, label, value) => ({ name, label, value, pattern: '[0-9]+', inputMode: 'numeric', required: true });
+    const packField = (name, label, value, hint = '') => ({ name, label, value, hint, pack: true });
+
+    const configs = {
+      cupones: {
+        build: couponUrl,
+        sections: [
+          ['Destino', [destination(defaultRoot)]],
+          ['Datos del cupón', [
+            product('Cuponazo', Object.keys(couponRoutes)),
+            { name: 'fecha', label: 'Fecha del sorteo', type: 'date', value: '2026-12-17', required: true },
+            { digits: true },
+            count('cantidad', 'Número de cupones', '1'),
+            selection('carrito', 'Directo al carrito', 'true', yesNo)
+          ]]
+        ]
+      },
+      activos: {
+        build: activeUrl,
+        sections: [
+          ['Destino', [destination(defaultRoot)]],
+          ['Datos de la apuesta', [
+            product('EuroJackpot', Object.keys(activeProducts)),
+            count('apuestas', 'Número de apuestas', '1'),
+            count('sorteos', 'Número de sorteos', '1'),
+            count('numeros', 'Cantidad de números a jugar', '11'),
+            { name: 'importe', label: 'Importe por sorteo (€)', value: '1', pattern: '[0-9]+([.,][0-9]+)?', inputMode: 'decimal', required: true },
+            selection('favorita', 'Favorita', '', optional),
+            selection('suscripcion', 'Suscripción', '', optional)
+          ]]
+        ]
+      },
+      packs: {
+        build: packUrl,
+        sections: [
+          ['Destino', [destination(packRoot)]],
+          ['Productos de cupón', [
+            { ...packField('pasivos', 'Identificadores de productos de cupón', 'cuponazo,sorteo-once-extra-verano', 'Separa los identificadores con comas.'), wide: true },
+            packField('pasSorteos', 'Sorteos por producto de cupón', '1,1', listHint),
+            packField('pasCupones', 'Cupones por producto de cupón', '1,1', listHint),
+            packField('pasFechaInicial', 'Fecha inicial del sorteo', '', 'Por ejemplo, 20261217.'),
+            packField('pasNumUnico', 'Búsqueda del mismo número', '1'),
+            packField('pasNumBuscar', 'Patrón de búsqueda', '5'),
+            packField('pasPaga', 'Producto adicional', '0')
+          ]],
+          ['Productos activos', [
+            { ...packField('activos', 'Identificadores de productos activos', 'eurojackpot', 'Separa los identificadores con comas.'), wide: true },
+            packField('actApuestas', 'Apuestas por producto activo', '1', listHint),
+            packField('actSorteos', 'Sorteos por producto activo', '1', listHint),
+            selection('actFavorita', 'Favorita', 'false', optional),
+            selection('actSuscripcion', 'Suscripción', 'true', optional)
+          ]]
+        ]
+      }
+    };
+
+    function element(tag, attributes = {}, text = '') {
+      const node = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function renderDigits(prefix) {
+      const id = prefix + '-digits';
+      const group = element('div', { class: 'field digits-field', role: 'group', 'aria-labelledby': id, 'aria-describedby': id + '-hint' });
+      group.append(element('p', { id, class: 'digit-heading' }, 'Dígitos del número'));
+      const digits = element('div', { class: 'digits' });
+      for (let position = 1; position <= 5; position++) {
+        const name = 'd' + position;
+        const fieldId = prefix + '-' + name;
+        const cell = element('div');
+        cell.append(
+          element('label', { for: fieldId, class: 'digit-label' }, 'Pos. ' + position),
+          element('input', { id: fieldId, name, inputmode: 'numeric', maxlength: '1', pattern: '[0-9]', 'aria-label': 'Pos. ' + position + ' del número', 'aria-describedby': id + '-hint ' + id + '-error' })
+        );
+        digits.append(cell);
+      }
+      group.append(
+        digits,
+        element('p', { class: 'hint', id: id + '-hint' }, 'Cada posición vacía se convierte en un asterisco (*).'),
+        element('p', { class: 'error', id: id + '-error', hidden: '' }, 'Usa un dígito del 0 al 9 en cada posición.')
+      );
+      return group;
+    }
+
+    function renderField(prefix, field) {
+      if (field.digits) return renderDigits(prefix);
+
+      const id = prefix + '-' + field.name;
+      const wrapper = element('div', { class: field.wide ? 'field wide' : 'field' });
+      const control = element(field.options ? 'select' : 'input', { id, name: field.name });
+      if (field.options) {
+        for (const [value, label] of field.options) control.add(new Option(label, value));
+        control.value = field.value;
+      } else {
+        control.type = field.type || 'text';
+        control.value = field.value;
+        control.required = Boolean(field.required);
+        control.spellcheck = false;
+        if (field.pattern) control.pattern = field.pattern;
+        if (field.inputMode) control.inputMode = field.inputMode;
+        if (field.pack) control.dataset.pack = '';
+      }
+      const error = element('p', { id: id + '-error', class: 'error', hidden: '' });
+      const description = field.hint ? id + '-hint ' : '';
+      control.setAttribute('aria-describedby', description + error.id);
+      wrapper.append(element('label', { for: id }, field.label), control);
+      if (field.hint) wrapper.append(element('p', { id: id + '-hint', class: 'hint' }, field.hint));
+      wrapper.append(error);
+      return wrapper;
+    }
+
+    function errorFor(input, mode) {
+      if (input.validity.valueMissing) return 'Completa este campo.';
+      if (input.name === 'destino') {
+        const value = input.value.trim();
+        try {
+          const url = new URL(value);
+          const base = mode === 'packs' ? value.replace(/\?$/, '') : value;
+          if (/^https?:$/.test(url.protocol) && !url.username && !url.password && !/[?#]/.test(base)) return '';
+        } catch { /* Display the same message for an invalid or unsupported destination. */ }
+        return mode === 'packs'
+          ? 'Introduce una URL HTTP o HTTPS, sin parámetros. El signo ? final es opcional.'
+          : 'Introduce una URL HTTP o HTTPS sin parámetros.';
+      }
+      if (input.validity.patternMismatch) {
+        return input.maxLength === 1 ? 'Usa un dígito del 0 al 9.' : 'Introduce un valor numérico válido.';
+      }
+      if (input.validity.badInput) return 'Introduce un valor válido.';
+      if (input.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(input.value)) return 'Introduce una fecha con un año de cuatro dígitos.';
+      if ('pack' in input.dataset && /[&#?\s]/.test(input.value.trim())) {
+        return 'Usa valores sin espacios ni separadores de URL (&, # o ?).';
+      }
+      return '';
+    }
+
+    function updateActiveFields(form) {
+      const [, pairs] = activeProducts[form.elements.producto.value];
+      const usedFields = pairs.map(([, field]) => field);
+      for (const name of ['apuestas', 'sorteos', 'numeros', 'importe']) {
+        const control = form.elements[name];
+        control.disabled = !usedFields.includes(name);
+        control.closest('.field').hidden = control.disabled;
+      }
+    }
+
+    function setupPanel(panel, config) {
+      const form = element('form', { class: 'generator-form', novalidate: '' });
+      for (const [label, fields] of config.sections) {
+        const group = element('fieldset');
+        const grid = element('div', { class: 'fields' });
+        grid.append(...fields.map(field => renderField(panel.id, field)));
+        group.append(element('legend', {}, label), grid);
+        form.append(group);
+      }
+      const result = document.querySelector('#result-template').content.cloneNode(true);
+      const output = result.querySelector('textarea');
+      output.setAttribute('aria-label', 'URL generada');
+      const status = result.querySelector('.status');
+      const copy = result.querySelector('.copy');
+      panel.append(form, result);
+
+      function refresh() {
+        if (panel.id === 'activos') updateActiveFields(form);
+        let invalid = false;
+        for (const control of form.elements) {
+          if (!control.name) continue;
+          const error = control.disabled ? '' : errorFor(control, panel.id);
+          const message = document.getElementById(control.id + '-error');
+          const wasInvalid = control.hasAttribute('aria-invalid');
+          if (error) control.setAttribute('aria-invalid', 'true');
+          else if (wasInvalid) control.removeAttribute('aria-invalid');
+          if (message) {
+            message.textContent = error;
+            message.hidden = !error;
+          }
+          invalid ||= Boolean(error);
+        }
+        const digitError = form.querySelector('#' + panel.id + '-digits-error');
+        if (digitError) digitError.hidden = !form.querySelector('.digits [aria-invalid="true"]');
+
+        const values = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+        output.value = invalid ? '' : config.build(values);
+        copy.disabled = invalid;
+        status.textContent = invalid ? 'Revisa los campos indicados para generar la URL.' : '';
+      }
+
+      form.addEventListener('submit', event => event.preventDefault());
+      form.addEventListener('input', refresh);
+      form.addEventListener('change', refresh);
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(output.value);
+          status.textContent = 'URL copiada al portapapeles.';
+        } catch {
+          output.focus();
+          output.select();
+          let copied = false;
+          try { copied = document.execCommand('copy'); } catch { /* Keep the URL selected for manual copying. */ }
+          if (copied) copy.focus();
+          status.textContent = copied ? 'URL copiada al portapapeles.' : 'URL seleccionada. Usa la opción Copiar de tu navegador.';
+        }
+      });
+      refresh();
+    }
+
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+
+    function selectTab(selected) {
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+      }
+    }
+
+    for (const [index, tab] of tabs.entries()) {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', event => {
+        const targets = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1
+        };
+        if (!Object.hasOwn(targets, event.key)) return;
+        event.preventDefault();
+        const next = tabs[targets[event.key]];
+        selectTab(next);
+        next.focus();
+      });
+    }
+
+    for (const [id, config] of Object.entries(configs)) setupPanel(document.getElementById(id), config);
+  </script>
+</body>
+</html>
