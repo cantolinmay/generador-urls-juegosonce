@@ -65,6 +65,7 @@
       font: inherit; box-shadow: none;
     }
     #generador .hint { margin-top: .35rem; color: var(--muted); font-size: .875rem; }
+    #generador select:disabled { background: #f0f0f0; color: var(--muted); opacity: 1; cursor: not-allowed; }
     #generador .digits { display: grid; grid-template-columns: repeat(5, minmax(0, 3rem)); gap: .5rem; }
     #generador .digits input { text-align: center; padding-inline: 0; }
     #generador .digit-heading { font-weight: 500; margin-bottom: .35rem; }
@@ -86,6 +87,14 @@
     #generador .error { margin-top: .35rem; color: #a32120; font-size: .875rem; }
     #generador [aria-invalid="true"] { border: 2px solid #a32120; }
     @media (min-width: 58.01rem) {
+      body#generador { font-size: calc(1rem + 4px); }
+      #generador .brand img { font-size: calc(1.5rem + 4px); }
+      #generador h1 { font-size: calc(clamp(1.85rem, 4vw, 3rem) + 4px); }
+      #generador h2, #generador legend { font-size: calc(1.25rem + 4px); }
+      #generador label { font-size: calc(.9375rem + 4px); }
+      #generador .hint, #generador .digit-label, #generador .status, #generador .error {
+        font-size: calc(.875rem + 4px);
+      }
       #generador #cupones .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       #generador #cupones .digits-field { grid-column: span 2; }
     }
@@ -159,7 +168,7 @@
     };
     const packKeys = [
       'pasivos', 'pasSorteos', 'pasCupones', 'pasFechaInicial', 'pasNumUnico',
-      'pasNumBuscar', 'pasPaga', 'activos', 'actApuestas', 'actSorteos'
+      'pasNumBuscar', 'activos', 'actApuestas', 'actSorteos'
     ];
     const yesNo = [['true', 'Sí'], ['false', 'No']];
     const optional = [['', 'No añadir'], ...yesNo];
@@ -247,8 +256,7 @@
             packField('pasCupones', 'Cupones por producto de cupón', '1,1', listHint),
             packField('pasFechaInicial', 'Fecha inicial del sorteo', '', 'Por ejemplo, 20261217.'),
             packField('pasNumUnico', 'Búsqueda del mismo número', '1'),
-            packField('pasNumBuscar', 'Patrón de búsqueda', '5'),
-            packField('pasPaga', 'Producto adicional', '0')
+            packField('pasNumBuscar', 'Patrón de búsqueda', '5')
           ]],
           ['Productos activos', [
             { ...packField('activos', 'Identificadores de productos activos', 'eurojackpot', 'Separa los identificadores con comas.'), wide: true },
@@ -343,7 +351,11 @@
     }
 
     function updateActiveFields(form) {
-      const [, pairs] = activeProducts[form.elements.producto.value];
+      const { producto, favorita, suscripcion } = form.elements;
+      const isEurojackpotPool = producto.value === 'Peña Eurojackpot 150';
+      favorita.disabled = isEurojackpotPool;
+      suscripcion.disabled = isEurojackpotPool;
+      const [, pairs] = activeProducts[producto.value];
       const usedFields = pairs.map(([, field]) => field);
       for (const name of ['apuestas', 'sorteos', 'numeros', 'importe']) {
         const control = form.elements[name];
