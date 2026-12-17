@@ -65,7 +65,7 @@
       font: inherit; box-shadow: none;
     }
     #generador .hint { margin-top: .35rem; color: var(--muted); font-size: .875rem; }
-    #generador .generator-form input:not([type="checkbox"]), #generador .generator-form select {
+    #generador .generator-form input:not([type="checkbox"]):not([type="radio"]), #generador .generator-form select {
       height: max(44px, 2.4em); min-height: 0; line-height: 1.25;
     }
     #generador .product-picker summary {
@@ -81,7 +81,9 @@
       gap: .25rem .75rem; padding: .5rem .75rem; border: 1px solid var(--border);
     }
     #generador .product-options label { display: flex; align-items: center; gap: .5rem; min-height: 2rem; margin: 0; cursor: pointer; }
-    #generador .product-options input {
+    #generador .destination-options { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: .65rem; }
+    #generador .destination-options label { display: flex; align-items: center; gap: .4rem; min-height: 2rem; margin: 0; cursor: pointer; }
+    #generador .product-options input, #generador .destination-options input {
       appearance: auto; position: static; opacity: 1; visibility: visible;
       width: 16px; height: 16px; min-height: 0; flex: 0 0 16px; margin: 0; accent-color: var(--action-green);
     }
@@ -170,7 +172,12 @@
     'use strict';
 
     const defaultRoot = 'https://www.juegosonce.es/';
-    const packRoot = 'https://www.juegosonce.es/pack-compradirecta?';
+    const packRoot = defaultRoot + 'pack-compradirecta?';
+    const destinations = [
+      ['PRO', defaultRoot],
+      ['INT', 'https://int.juegosonce.es/'],
+      ['ACT', 'https://act.juegosonce.es/']
+    ];
     const couponRoutes = {
       'Diario': 'cupon-diario',
       'Cuponazo': 'cuponazo',
@@ -370,6 +377,29 @@
       return wrapper;
     }
 
+    function renderDestinationOptions(prefix, control, initialValue) {
+      const group = element('div', { class: 'destination-options', role: 'radiogroup', 'aria-label': 'Entorno' });
+      const radios = destinations.map(([name, root]) => {
+        const radio = element('input', { type: 'radio', name: 'entorno', value: root });
+        radio.addEventListener('input', () => {
+          const current = errorFor(control, prefix) ? initialValue : control.value.trim();
+          control.value = current.replace(/^https?:\/\/[^/?#]+/i, root.slice(0, -1));
+        });
+        const label = element('label');
+        label.append(radio, element('span', {}, name));
+        group.append(label);
+        return radio;
+      });
+      function syncSelection() {
+        let root = '';
+        try { root = new URL(control.value.trim()).origin + '/'; } catch { /* Leave custom or incomplete URLs editable. */ }
+        for (const radio of radios) radio.checked = radio.value === root;
+      }
+      control.addEventListener('input', syncSelection);
+      syncSelection();
+      return group;
+    }
+
     function renderField(prefix, field) {
       if (field.digits) return renderDigits(prefix);
       if (field.selected) return renderProductPicker(prefix, field);
@@ -392,6 +422,7 @@
       const error = element('p', { id: id + '-error', class: 'error', hidden: '' });
       const description = field.hint ? id + '-hint ' : '';
       control.setAttribute('aria-describedby', description + error.id);
+      if (field.name === 'destino') wrapper.append(renderDestinationOptions(prefix, control, field.value));
       wrapper.append(element('label', { for: id }, field.label), control);
       if (field.hint) wrapper.append(element('p', { id: id + '-hint', class: 'hint' }, field.hint));
       wrapper.append(error);
